@@ -1,0 +1,31 @@
+# Salinan lama memuat identitas. Jangan sertakan dalam distribusi.
+/healthcare_dataset.csv
+/versi-lama/
+
+# Sertakan hanya CSV sintetis yang telah disiapkan.
+*.csv
+!/data/resep.csv
+
+# Cache, lingkungan Python, dan hasil pengujian lokal
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.zip
+*.bundle
+
+# Konfigurasi pribadi dan kredensial
+.env
+.env.*
+*.pem
+*.key
+kaggle.json
+.vscode/*
+!.vscode/launch.json
+.idea/
+.DS_Store
+Thumbs.db

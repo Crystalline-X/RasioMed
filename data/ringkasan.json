@@ -1,0 +1,13 @@
+{
+  "mentah": 364174,
+  "unit_lain": 53340,
+  "jadwal_lain": 11036,
+  "total_pecahan": 218,
+  "duplikat": 1,
+  "resep": 299579,
+  "pasien": 91983,
+  "pasangan": 71,
+  "sumber": "https://www.kaggle.com/datasets/sauryayan/synthetic-healthcare-records-and-financial-outcomes/versions/2",
+  "sha256_csv": "01d2927acb846c2f7231b4d6bd6de25fa9504ac52816de9f00b45a65fc5a57e2",
+  "sha256_resep": "3981b3155754cb8325b0a18760448ae20aa933de6279eb2b12ef811041566409"
+}

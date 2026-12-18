@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RasioMed · Perbandingan Algoritma</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#perbandingan"
+          ><img src="assets/logo.svg" alt="" />Rasio<span>Med</span></a
+        >
+        <nav aria-label="Menu utama">
+          <a href="#perbandingan"><i data-icon="chart"></i>Perbandingan</a>
+          <a href="#simulasi"><i data-icon="flask"></i>Simulasi</a>
+          <a href="#dataset"><i data-icon="database"></i>Dataset</a>
+          <a href="#analisis"><i data-icon="code"></i>Analisis</a>
+        </nav>
+        <button class="help" data-help><i data-icon="help"></i>Panduan</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Aktifkan JavaScript untuk menggunakan RasioMed.</noscript>
+      <p id="error" role="alert" hidden></p>
+      <section id="perbandingan">
+        <div class="intro">
+          <div>
+            <h1>Perbandingan Algoritma</h1>
+            <p>Euclid iteratif dan rekursif untuk menyederhanakan rasio dosis dan frekuensi obat.</p>
+          </div>
+          <div class="controls">
+            <label class="select"
+              ><i data-icon="layers"></i
+              ><select id="size" aria-label="Jumlah data maksimum" disabled>
+                <option>50.000 data</option></select
+              ><i data-icon="down"></i
+            ></label>
+            <button id="run" class="primary" disabled>
+              <i data-icon="play"></i><span>Jalankan Uji</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid">
+          <article class="panel chart">
+            <div class="row">
+              <h2>
+                Waktu eksekusi
+                <button data-help class="icon" aria-label="Cara mengukur waktu">
+                  <i data-icon="info"></i>
+                </button>
+              </h2>
+              <div class="switch" role="group" aria-label="Tipe grafik">
+                <button aria-label="Grafik garis" title="Grafik garis" aria-pressed="true" id="line">
+                  <i data-icon="line"></i>
+                </button>
+                <button aria-label="Grafik batang" title="Grafik batang" aria-pressed="false" id="bar">
+                  <i data-icon="chart"></i>
+                </button>
+              </div>
+            </div>
+            <div class="legend">
+              <span><b></b>Iteratif</span><span><b class="purple"></b>Rekursif</span>
+            </div>
+            <div id="plot">
+              <svg
+                id="graph"
+                role="img"
+                aria-label="Waktu eksekusi dalam milidetik menurut jumlah data. Nilai tersedia di tabel detail."
+              ></svg>
+              <div id="tooltip" hidden></div>
+            </div>
+            <div class="axis">Jumlah data (N)</div>
+          </article>
+          <article class="panel summary" aria-live="polite">
+            <div class="row">
+              <h2>Ringkasan hasil</h2>
+              <span id="tested">— data</span>
+            </div>
+            <div class="metric">
+              <div class="tile"><i data-icon="loop"></i></div>
+              <div>
+                <div class="row">
+                  <strong>Iteratif</strong>
+                  <div><em id="iter">—</em> ms</div>
+                </div>
+                <div class="track"><div id="iterBar"></div></div>
+              </div>
+            </div>
+            <div class="metric purple">
+              <div class="tile"><i data-icon="branch"></i></div>
+              <div>
+                <div class="row">
+                  <strong>Rekursif</strong>
+                  <div><em id="rec">—</em> ms</div>
+                </div>
+                <div class="track"><div id="recBar"></div></div>
+              </div>
+            </div>
+            <div class="outcome" id="outcome">
+              <i data-icon="award"></i>
+              <div>
+                <h3 id="winner">Mengukur waktu…</h3>
+                <p id="explain">Menjalankan kedua metode pada data yang sama.</p>
+              </div>
+            </div>
+            <div class="match">
+              <i data-icon="check"></i><span id="match">Memeriksa hasil penyederhanaan…</span>
+            </div>
+          </article>
+        </div>
+        <article class="panel tableCard">
+          <div class="row pad">
+            <div>
+              <h2>Detail pengujian</h2>
+              <p id="details">Mengambil data pengujian…</p>
+            </div>
+            <button class="secondary" id="export" disabled><i data-icon="download"></i>Unduh CSV</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jumlah data (N)</th>
+                  <th><b></b>Iteratif (ms)</th>
+                  <th><b class="purple"></b>Rekursif (ms)</th>
+                  <th>Selisih (ms)</th>
+                  <th>Lebih cepat</th>
+                </tr>
+              </thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="simulasi" hidden>
+        <div class="intro">
+          <div>
+            <h1>Simulasi FPB</h1>
+            <p>
+              Pilih contoh resep, buka resep lain dari menu Dataset, atau masukkan dua angka sendiri.
+            </p>
+          </div>
+        </div>
+        <article class="panel">
+          <div class="fields">
+            <label>Sampel obat<select id="sample"></select></label>
+            <label
+              >Dosis total (mg)<input
+                id="dose"
+                type="number"
+                min="1"
+                max="10000000"
+                value="3200"
+                required
+            /></label>
+            <label
+              >Jumlah pemberian (kali)<input
+                id="freq"
+                type="number"
+                min="1"
+                max="10000000"
+                value="12"
+                required
+            /></label>
+          </div>
+          <p id="schedule" class="note"></p>
+          <p id="validation" role="alert" hidden>
+            Gunakan bilangan bulat dari 1 hingga 10.000.000 untuk kedua nilai.
+          </p>
+          <div id="ratio" aria-live="polite">
+            <div>Rasio awal<strong id="raw"></strong></div>
+            <i data-icon="arrow"></i>
+            <div>FPB<strong id="gcd"></strong></div>
+            <i data-icon="arrow"></i>
+            <div>Rasio sederhana<strong id="simple"></strong></div>
+          </div>
+          <p id="formula"></p>
+        </article>
+        <div id="steps" class="pair">
+          <article class="panel">
+            <div class="row">
+              <h2><b></b>Iteratif</h2>
+              <small id="iterCount"></small>
+            </div>
+            <p>Ganti pasangan angka dengan pembagi dan sisa bagi hingga sisanya nol.</p>
+            <ol id="iterSteps"></ol>
+            <strong id="iterResult"></strong>
+          </article>
+          <article class="panel purple">
+            <div class="row">
+              <h2><b></b>Rekursif</h2>
+              <small id="recCount"></small>
+            </div>
+            <p>Panggil fungsi dengan pasangan baru hingga argumen kedua bernilai nol.</p>
+            <ol id="recSteps"></ol>
+          </article>
+        </div>
+        <p class="note">
+          Rasio ini menunjukkan perbandingan matematis. Gunakan hanya untuk pembelajaran algoritma.
+        </p>
+      </section>
+      <section id="dataset" hidden>
+        <div class="intro">
+          <div>
+            <h1>Healthcare Dataset</h1>
+            <p id="source"></p>
+            <a class="link" id="kaggle" target="_blank" rel="noopener noreferrer"
+              >Sumber Kaggle · Sauryayan Ralhi · Versi 2 ↗</a
+            >
+          </div>
+        </div>
+        <article class="panel tableCard">
+          <div class="row pad">
+            <h2>Data resep</h2>
+            <input
+              type="search"
+              aria-label="Cari ID atau obat"
+              placeholder="Cari ID atau obat…"
+              id="search"
+              maxlength="100"
+            />
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID resep</th>
+                  <th>Obat</th>
+                  <th>Total (mg)</th>
+                  <th>Frekuensi (kali)</th>
+                  <th>FPB</th>
+                  <th>Rasio sederhana</th>
+                  <th>Langkah</th>
+                </tr>
+              </thead>
+              <tbody id="records"></tbody>
+            </table>
+          </div>
+          <div class="row pad">
+            <span id="range"></span>
+            <div class="controls">
+              <button id="prev" class="secondary" aria-label="Sebelumnya">
+                <i data-icon="left"></i></button
+              ><button id="next" class="secondary" aria-label="Selanjutnya">
+                <i data-icon="right"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+        <p class="note">
+          ID RX menunjukkan nomor urut rekaman di medications.csv. Jumlah pemberian dihitung dari jadwal
+          harian × durasi. Total mg dihitung dari dosis per pemberian × jumlah pemberian.
+        </p>
+      </section>
+      <section id="analisis" hidden>
+        <div class="intro">
+          <div>
+            <h1>Analisis algoritma</h1>
+            <p>
+              Kedua fungsi Python menghitung faktor persekutuan terbesar (FPB) dengan operasi sisa bagi.
+            </p>
+          </div>
+        </div>
+        <div class="pair">
+          <article class="panel">
+            <h2><b></b>Euclid iteratif</h2>
+            <pre id="code0"></pre>
+            <p>
+              Perulangan <code>while</code> memperbarui dua variabel di dalam satu pemanggilan fungsi.
+              Ruang tambahan tetap konstan.
+            </p>
+          </article>
+          <article class="panel purple">
+            <h2><b></b>Euclid rekursif</h2>
+            <pre id="code1"></pre>
+            <p>
+              Setiap langkah memanggil fungsi lagi. Python menyimpan pemanggilan yang belum selesai
+              hingga mencapai kondisi dasar.
+            </p>
+          </article>
+        </div>
+        <article class="panel tableCard">
+          <div class="pad">
+            <h2>Kompleksitas kasus terburuk</h2>
+            <p>Untuk dosis a dan frekuensi b, m = min(a, b). M adalah nilai m terbesar pada N baris.</p>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aspek</th>
+                  <th>Iteratif</th>
+                  <th>Rekursif</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Waktu per baris</td>
+                  <td>O(log m)</td>
+                  <td>O(log m)</td>
+                </tr>
+                <tr>
+                  <td>Waktu untuk N baris</td>
+                  <td>O(N log M)</td>
+                  <td>O(N log M)</td>
+                </tr>
+                <tr>
+                  <td>Ruang tambahan per baris</td>
+                  <td>O(1)</td>
+                  <td>O(log m)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="pad">
+            Analisis menganggap operasi bilangan bulat berbiaya konstan. Untuk jadwal dan dosis dengan
+            batas tetap, waktu total diperkirakan tumbuh linear terhadap N.
+          </p>
+        </article>
+        <article class="panel">
+          <h2>Penyederhanaan rasio</h2>
+          <pre id="code2"></pre>
+          <p>
+            Kedua metode membagi dosis dan frekuensi dengan FPB yang sama. Perbedaan waktu dapat timbul
+            dari biaya pemanggilan fungsi rekursif dan kondisi komputer saat pengukuran.
+          </p>
+          <a href="#simulasi" class="link">Coba simulasi <i data-icon="arrow"></i></a>
+        </article>
+      </section>
+      <footer>RasioMed <span>·</span> Tugas Besar Analisis Kompleksitas Algoritma</footer>
+    </main>
+    <dialog aria-labelledby="guideTitle">
+      <div class="row">
+        <h2 id="guideTitle">Panduan pengujian</h2>
+        <button class="icon" id="close" aria-label="Tutup"><i data-icon="close"></i></button>
+      </div>
+      <h3>1. Pilih jumlah data</h3>
+      <p id="guideData"></p>
+      <h3>2. Baca grafik dan ringkasan</h3>
+      <p>
+        Sumbu horizontal menunjukkan jumlah baris, sumbu vertikal menunjukkan waktu dalam milidetik.
+        Nilai yang lebih rendah berarti lebih cepat. Arahkan kursor atau ketuk grafik untuk membaca
+        angka.
+      </p>
+      <p>
+        Ringkasan membandingkan ukuran terbesar. Persentase penghematan dihitung dari selisih waktu
+        dibagi waktu metode yang lebih lambat.
+      </p>
+      <h3>3. Periksa rasio</h3>
+      <p>
+        Buka Dataset dan pilih Simulasi untuk melihat cara kedua metode membagi dosis dan jumlah
+        pemberian dengan FPB.
+      </p>
+      <h3>Metode pengukuran</h3>
+      <p id="method"></p>
+      <p>
+        Aktivitas lain di komputer dapat memengaruhi waktu. Unduh CSV untuk menyimpan hasil sebelum
+        mengulangi uji.
+      </p>
+    </dialog>
+  </body>
+</html>

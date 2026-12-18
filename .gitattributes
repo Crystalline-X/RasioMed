@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Pertahankan byte CSV karena RasioMed memeriksa SHA-256 saat dijalankan.
+/data/*.csv -text -diff -merge -eol
+/data/ringkasan.json text eol=crlf
+*.woff2 binary
