@@ -49,7 +49,9 @@ class Halaman(BaseHTTPRequestHandler):
             elif path == "/api/resep":
                 self.kirim(halaman(DATA, params.get("q", [""])[0], int(params.get("page", ["0"])[0])))
             elif path == "/api/simulasi":
-                self.kirim(simulasi(int(params["a"][0]), int(params["b"][0])))
+                with KUNCI:
+                    hasil = simulasi(int(params["a"][0]), int(params["b"][0]))
+                self.kirim(hasil)
             elif path == "/api/uji":
                 with KUNCI:  # Hindari dua pengujian berjalan bersamaan.
                     hasil = uji(DATA, int(params["n"][0]))

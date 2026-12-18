@@ -3,6 +3,7 @@ import math
 from decimal import Decimal
 from algoritma import halaman, META
 import unittest
+from unittest.mock import patch
 from random import Random
 
 from algoritma import baca_data, fpb_iteratif, fpb_rekursif, sederhanakan, simulasi, uji
@@ -55,6 +56,17 @@ class TestEuclid(unittest.TestCase):
         hasil = simulasi(3200, 12)
         self.assertEqual(hasil["hasil"], (4, 800, 3))
         self.assertEqual(hasil["langkah"], [(3200, 12, 8), (12, 8, 4), (8, 4, 0)])
+        self.assertEqual(hasil["ronde"], 9)
+        self.assertEqual(hasil["ulangan"], 10_000)
+        self.assertGreater(min(hasil["waktu_ns"].values()), 0)
+
+    @patch("algoritma.ukur")
+    def test_waktu_per_penyederhanaan(self, ukur):
+        ukur.return_value = {"n": 10_000, "iteratif": 1.703, "rekursif": 1.437}
+        hasil = simulasi(1125, 180)
+        ukur.assert_called_once_with([(1125, 180)] * 10_000)
+        self.assertEqual(hasil["waktu_ns"], {"iteratif": 170, "rekursif": 144})
+        self.assertEqual(hasil["hasil"], (45, 25, 4))
 
     def test_input_tidak_valid(self):
         for a, b in [(0, 1), (-1, 2), (1, 0), (1, 10_000_001)]:

@@ -35,9 +35,15 @@ Di VS Code, buka folder proyek dan jalankan konfigurasi **Buka RasioMed** dengan
 | Menu | Yang bisa dilakukan |
 | --- | --- |
 | **Perbandingan** | Pilih batas jumlah resep, ganti tampilan grafik garis atau batang, lalu unduh tabel hasil dalam format CSV. Tombol **Jalankan Uji** mengukur ulang waktu pada ukuran yang sama. |
-| **Simulasi** | Ikuti perubahan nilai pada tiap iterasi dan pemanggilan fungsi. Coba dua bilangan bulat dari 1 sampai 10.000.000. |
+| **Simulasi** | Ikuti langkah kedua metode, lihat waktu per penyederhanaan, lalu pilih **Uji ulang** untuk mengukur kembali pasangan angka yang sama. |
 | **Dataset** | Cari ID resep atau nama obat. Pilih **Simulasi** pada baris yang ingin diperiksa. |
 | **Analisis** | Bandingkan kode Python, kompleksitas waktu, dan kebutuhan memori tambahan. |
+
+### Waktu eksekusi di Simulasi
+
+Pilih resep atau masukkan dua bilangan bulat dari 1 sampai 10.000.000. Setelah pemanasan, setiap metode menyederhanakan pasangan yang sama 10.000 kali per putaran selama sembilan putaran. Metode yang berjalan lebih dahulu bergantian. Program membagi median durasi putaran dengan 10.000 dan membulatkan hasil ke nanodetik (ns) per penyederhanaan.
+
+Waktu mencakup penelusuran pasangan, pencarian FPB, dan pembagian kedua bilangan. Pembuatan daftar langkah berada di luar pengukuran. Metode dengan waktu lebih rendah ditandai lebih cepat untuk uji tersebut. Jika angkanya sama setelah pembulatan, hasilnya seri. Selisih kecil bisa berubah saat diuji ulang. Di menu Perbandingan, waktu dalam milidetik berlaku untuk satu kumpulan resep berbeda.
 
 ### Contoh dari resep RX-215168
 
@@ -125,7 +131,7 @@ Jika `data/medications.csv` versi 2 sudah tersedia secara lokal, cukup jalankan 
 py -m unittest -v
 ```
 
-Delapan tes memeriksa hasil terhadap `math.gcd`, perhitungan seluruh resep, 1.000 pasangan acak, kasus batas, langkah simulasi, pencarian dan paginasi, serta pengukuran tanpa penggandaan resep.
+Tes memeriksa hasil terhadap `math.gcd`, perhitungan seluruh resep, 1.000 pasangan acak, kasus batas, langkah dan waktu simulasi, pencarian dan paginasi, serta pengukuran tanpa penggandaan resep di menu Perbandingan.
 
 ## Struktur proyek
 

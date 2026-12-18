@@ -610,6 +610,35 @@ footer span {
   text-align: center;
   font-size: 13px;
 }
+.sim-bench {
+  padding-block: 18px;
+}
+.sim-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr minmax(270px, 1.15fr);
+  align-items: center;
+  gap: var(--gap);
+  margin: 14px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sim-times .row span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sim-times strong {
+  font-size: 16px;
+}
+#simOutcome {
+  padding: 12px 14px;
+  align-items: center;
+}
+#simDiff {
+  margin-top: 1px;
+}
+#simMethod {
+  font-size: 13px;
+}
 .pair p {
   margin-top: 12px;
 }
@@ -711,6 +740,12 @@ dialog .icon svg {
   }
 }
 @media (max-width: 880px) {
+  .sim-times {
+    grid-template-columns: 1fr 1fr;
+  }
+  #simOutcome {
+    grid-column: 1/-1;
+  }
   .intro {
     align-items: start;
     flex-direction: column;
@@ -754,6 +789,13 @@ dialog .icon svg {
   }
 }
 @media (max-width: 630px) {
+  .sim-times {
+    grid-template-columns: 1fr;
+  }
+  .sim-bench > .row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   :root {
     --pad: 17px;
     --gap: 15px;

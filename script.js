@@ -247,20 +247,46 @@ for (const id of ['bar', 'line'])
     draw();
   };
 
-async function simulate() {
+function renderSimTimes({ waktu_ns, ronde, ulangan }) {
+  const { iteratif: i, rekursif: r } = waktu_ns;
+  const { name, diff } = comparison(waktu_ns);
+  const max = Math.max(i, r, 1);
+  set('simIter', num(i) + ' ns');
+  set('simRec', num(r) + ' ns');
+  $('simIterBar').style.width = (100 * i) / max + '%';
+  $('simRecBar').style.width = (100 * r) / max + '%';
+  $('simAward').hidden = !diff;
+  $('simOutcome').classList.toggle('purple', r < i);
+  set('simWinner', diff ? name + ' lebih cepat' : 'Waktu kedua metode sama');
+  set('simDiff', diff ? 'Selisih ' + num(diff) + ' ns per perhitungan' : 'Setelah pembulatan ke nanodetik');
+  set(
+    'simMethod',
+    `Estimasi per penyederhanaan dalam nanodetik (ns). Median ${ronde} putaran, masing-masing ${num(ulangan)} kali untuk pasangan ini. Hasil dapat berubah saat diuji ulang.`,
+  );
+}
+
+let simTimer;
+const simSections = ['ratio', 'steps', 'formula', 'simBench'];
+function simulate(delay = 0) {
+  clearTimeout(simTimer);
   const id = ++simulationId;
   const a = $('dose').valueAsNumber,
     b = $('freq').valueAsNumber;
   const valid = $('dose').checkValidity() && $('freq').checkValidity();
   $('validation').hidden = valid;
-  for (const key of ['ratio', 'steps', 'formula']) $(key).hidden = !valid;
+  for (const key of simSections) $(key).hidden = true;
   if (!valid) return;
+  if (delay) simTimer = setTimeout(() => loadSimulation(a, b, id), delay);
+  else loadSimulation(a, b, id);
+}
+
+async function loadSimulation(a, b, id) {
+  $('simRepeat').disabled = true;
   try {
-    const {
-      hasil: [f, d, j],
-      langkah,
-    } = await api(`simulasi?a=${a}&b=${b}`);
+    const data = await api(`simulasi?a=${a}&b=${b}`);
     if (id !== simulationId) return;
+    const { hasil: [f, d, j], langkah } = data;
+    renderSimTimes(data);
     $('error').hidden = true;
     set('raw', num(a) + ' : ' + num(b));
     set('gcd', num(f));
@@ -278,11 +304,21 @@ async function simulate() {
     $('recSteps').innerHTML =
       langkah.map(([x, y]) => `<li>fpb(${num(x)}, ${num(y)})</li>`).join('') +
       `<li>fpb(${num(f)}, 0) = ${num(f)}</li>`;
+    for (const key of simSections) $(key).hidden = false;
   } catch {
-    for (const key of ['ratio', 'steps', 'formula']) $(key).hidden = true;
+    if (id !== simulationId) return;
+    $('simBench').hidden = true;
     showError();
+  } finally {
+    if (id === simulationId) $('simRepeat').disabled = false;
   }
 }
+$('simRepeat').onclick = () => {
+  set('simWinner', 'Mengukur ulang…');
+  set('simDiff', '');
+  $('simAward').hidden = true;
+  loadSimulation($('dose').valueAsNumber, $('freq').valueAsNumber, ++simulationId);
+};
 function choose(index) {
   $('sample').value = index;
   if (index !== '') {
@@ -304,7 +340,7 @@ $('sample').onchange = (e) => choose(e.target.value);
 $('dose').oninput = $('freq').oninput = () => {
   $('schedule').hidden = true;
   $('sample').value = '';
-  simulate();
+  simulate(220);
 };
 
 let requestNo = 0,

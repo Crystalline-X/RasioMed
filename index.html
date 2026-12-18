@@ -171,16 +171,42 @@
           <p id="validation" role="alert" hidden>
             Gunakan bilangan bulat dari 1 hingga 10.000.000 untuk kedua nilai.
           </p>
-          <div id="ratio" aria-live="polite">
+            <div id="ratio" aria-live="polite" hidden>
             <div>Rasio awal<strong id="raw"></strong></div>
             <i data-icon="arrow"></i>
             <div>FPB<strong id="gcd"></strong></div>
             <i data-icon="arrow"></i>
             <div>Rasio sederhana<strong id="simple"></strong></div>
           </div>
-          <p id="formula"></p>
+            <p id="formula" hidden></p>
         </article>
-        <div id="steps" class="pair">
+          <article class="panel sim-bench" id="simBench" aria-labelledby="simTitle" hidden>
+            <div class="row">
+              <h2 id="simTitle">Waktu eksekusi</h2>
+              <button id="simRepeat" class="secondary" type="button">
+                <i data-icon="loop"></i>Uji ulang
+              </button>
+            </div>
+            <div class="sim-times" role="status" aria-atomic="true">
+              <div>
+                <div class="row"><span><b></b> Iteratif</span><strong id="simIter"></strong></div>
+                <div class="track" aria-hidden="true"><div id="simIterBar"></div></div>
+              </div>
+              <div class="purple">
+                <div class="row"><span><b></b> Rekursif</span><strong id="simRec"></strong></div>
+                <div class="track" aria-hidden="true"><div id="simRecBar"></div></div>
+              </div>
+              <div id="simOutcome" class="outcome">
+                <i data-icon="award" id="simAward"></i>
+                <div>
+                  <strong id="simWinner"></strong>
+                  <p id="simDiff"></p>
+                </div>
+              </div>
+            </div>
+            <p id="simMethod"></p>
+          </article>
+          <div id="steps" class="pair" hidden>
           <article class="panel">
             <div class="row">
               <h2><b></b>Iteratif</h2>
@@ -353,7 +379,8 @@
       <h3>3. Periksa rasio</h3>
       <p>
         Buka Dataset dan pilih Simulasi untuk melihat cara kedua metode membagi dosis dan jumlah
-        pemberian dengan FPB.
+        pemberian dengan FPB. Waktu di Simulasi adalah estimasi untuk satu penyederhanaan
+        dalam nanodetik (ns). Tekan Uji ulang untuk mengukur pasangan yang sama lagi.
       </p>
       <h3>Metode pengukuran</h3>
       <p id="method"></p>

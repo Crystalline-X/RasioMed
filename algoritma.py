@@ -12,6 +12,7 @@ from time import perf_counter_ns
 META = json.loads((FOLDER / "ringkasan.json").read_text(encoding="utf-8"))
 UKURAN = (50, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 200000, META["resep"])
 RONDE = 9
+ULANG_SIMULASI = 10_000
 
 
 def fpb_iteratif(a, b):
@@ -37,11 +38,17 @@ def simulasi(a, b):
     hasil = sederhanakan(a, b, fpb_iteratif)
     if hasil != sederhanakan(a, b, fpb_rekursif):
         raise ArithmeticError("Hasil kedua algoritma berbeda.")
+    # Gunakan pasangan yang sama agar satu putaran cukup lama untuk diukur.
+    durasi = ukur([(a, b)] * ULANG_SIMULASI)
+    # Median waktu satu putaran (ms) menjadi estimasi ns per penyederhanaan.
+    waktu_ns = {metode: round(durasi[metode] * 1_000_000 / durasi["n"])
+                for metode in ("iteratif", "rekursif")}
     langkah = []
     while b:
         langkah.append((a, b, a % b))
         a, b = b, a % b
-    return {"hasil": hasil, "langkah": langkah}
+    return {"hasil": hasil, "langkah": langkah, "waktu_ns": waktu_ns,
+            "ronde": RONDE, "ulangan": durasi["n"]}
 
 
 class Resep(NamedTuple):
