@@ -1,0 +1,14 @@
+{
+  "mentah": 55500,
+  "duplikat": 534,
+  "catatan": 54966,
+  "pasangan": 41005,
+  "seed": 97,
+  "simulasi": [
+    "sim_mg_per_day",
+    "sim_times_per_day"
+  ],
+  "sumber": "https://www.kaggle.com/datasets/prasad22/healthcare-dataset/versions/2",
+  "sha256_csv": "d8c23c7dddaf0e1f5daf26182eb908c219d28a63bb574377c3ba6cb09be8a342",
+  "sha256_healthcare": "ae3f98bf1212a7620af27e899b9a98ede233e3974b7049a6dece488ffedc03b1"
+}

@@ -189,13 +189,42 @@ nav [aria-current]:after {
   width: 19px;
   height: 19px;
 }
+.data-context {
+  display: flex;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 24px 0 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.data-context p {
+  flex: 1;
+  color: #40566d;
+}
+.data-context .select {
+  background: #edf9f6;
+  border-color: #c3e7df;
+  color: #006d60;
+  height: 40px;
+}
+.data-context .select i {
+  color: inherit;
+}
+.data-context a.link {
+  margin: 0;
+  white-space: nowrap;
+}
+.data-context a:hover {
+  text-decoration: underline;
+}
 .intro,
 .row {
   justify-content: space-between;
   gap: 14px;
 }
 .intro {
-  margin: 36px 0 26px;
+  margin: 25px 0 23px;
   gap: 28px;
 }
 .intro p {
@@ -740,6 +769,27 @@ dialog .icon svg {
   }
 }
 @media (max-width: 880px) {
+  .data-context {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 18px;
+    gap: 9px;
+    padding-bottom: 13px;
+  }
+  .data-context p {
+    order: 3;
+    flex: 1 1 100%;
+    font-size: 12px;
+  }
+  .data-context .select {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .data-context select {
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
   .sim-times {
     grid-template-columns: 1fr 1fr;
   }
@@ -957,9 +1007,21 @@ dialog .icon svg {
 #schedule {
   margin: 16px 0 0;
 }
+#dataset .intro p {
+  max-width: 85ch;
+}
 #dataset .intro a {
   font-size: 13px;
   margin-top: 9px;
+}
+#analysisInputs {
+  margin-top: 10px;
+}
+@media (max-width: 480px) {
+  .data-context .select {
+    max-width: calc(100% - 74px);
+    font-size: 12px;
+  }
 }
 #dataset td,
 #dataset th {

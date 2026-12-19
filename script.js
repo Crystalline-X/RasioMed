@@ -32,6 +32,17 @@ for (const el of document.querySelectorAll('[data-icon]')) {
   el.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${icon === 'chart' ? 2.7 : 1.9}" stroke-linecap="round" stroke-linejoin="round" fill="${icon === 'play' ? 'currentColor' : 'none'}"><path d="${paths[icon]}"/></svg>`;
 }
 
+// Pilihan tetap di URL saat berpindah menu atau membuka ulang halaman.
+const sourceID = new URLSearchParams(location.search).get('sumber') === 'sauryayan'
+  ? 'sauryayan' : 'prasad22';
+const isMain = sourceID === 'prasad22';
+const unit = isMain ? 'catatan' : 'resep';
+$('datasetChoice').value = sourceID;
+$('datasetChoice').onchange = (event) => {
+  const url = new URL(location.href);
+  url.searchParams.set('sumber', event.target.value);
+  location.assign(url);
+};
 let records = [],
   report,
   page = 0,
@@ -57,7 +68,9 @@ document.querySelectorAll('[data-help]').forEach((el) => (el.onclick = () => gui
 $('close').onclick = () => guide.close();
 
 async function api(path) {
-  const res = await fetch('/api/' + path);
+  const url = new URL('/api/' + path, location.href);
+  url.searchParams.set('sumber', sourceID);
+  const res = await fetch(url);
   const data = await res.json();
   if (!res.ok) throw new Error(data.pesan);
   return data;
@@ -105,11 +118,13 @@ function renderReport() {
   document.querySelector('.match i').hidden = cocok !== n;
   set(
     'details',
-    `Median ${ronde} putaran · ${num(n)} resep · ${num(last.pasien)} pasien · ${num(last.pasangan)} pasangan angka berbeda`,
+    [`Median ${ronde} putaran`, `${num(n)} ${unit}`,
+      last.pasien === null ? 'Parameter simulasi' : `${num(last.pasien)} pasien`,
+      `${num(last.pasangan)} pasangan angka berbeda`].join(' · '),
   );
   set(
     'method',
-    `Python mengukur pencarian FPB dan pembagian kedua angka. Setelah pemanasan, urutan metode bergantian selama ${ronde} putaran. Pada setiap ukuran, satu putaran memproses setiap resep terpilih satu kali per metode. Grafik menampilkan median waktu. Pemuatan data dan validasi hasil berada di luar pengukuran.`,
+    `Python mengukur pencarian FPB dan pembagian kedua angka. Setelah pemanasan, urutan metode bergantian selama ${ronde} putaran. Pada setiap ukuran, satu putaran memproses setiap baris terpilih satu kali per metode. Grafik menampilkan median waktu. Pemuatan data dan validasi hasil berada di luar pengukuran.`,
   );
   $('results').innerHTML = titik
     .map((row) => {
@@ -140,7 +155,7 @@ $('run').onclick = run;
 $('size').onchange = run;
 $('export').onclick = () => {
   const data = [
-    'Jumlah data,Iteratif (ms),Rekursif (ms),Selisih (ms),Lebih cepat,Putaran,Pasien berbeda,Pasangan angka berbeda,Resep tersedia,Sumber Kaggle',
+    'Jumlah data,Iteratif (ms),Rekursif (ms),Selisih (ms),Lebih cepat,Putaran,Pasien berbeda,Pasangan angka berbeda,Baris tersedia,Sumber Kaggle,Asal dosis dan frekuensi',
   ];
   for (const row of report.titik) {
     const { name, diff } = comparison(row);
@@ -155,13 +170,14 @@ $('export').onclick = () => {
         row.pasien,
         row.pasangan,
         report.sumber,
-        $('kaggle').href,
+        $('sourceLink').href,
+        isMain ? 'Simulasi RasioMed (seed 97)' : 'medications.csv',
       ].join(','),
     );
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'RasioMed-' + report.titik.at(-1).n + '.csv';
+  a.download = 'RasioMed-' + sourceID + '-' + report.titik.at(-1).n + '.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 };
@@ -176,7 +192,7 @@ function draw() {
   const rows = report.titik,
     compact = w < 540 || (w < 650 && rows.at(-1).n >= 100000);
   const left = precision === 6 ? 53 : compact ? 36 : 46,
-    right = compact ? 9 : 19;
+    right = rows.at(-1).n >= 100000 ? 28 : 23;
   const top = 17,
     bottom = h - 28,
     step = (w - left - right) / (rows.length + (bars ? 0.5 : 0));
@@ -193,11 +209,11 @@ function draw() {
     svg += `<line x1="${left}" x2="${w - right + (bars ? step * 0.5 : 0)}" y1="${yp}" y2="${yp}" stroke="#dce3eb" stroke-dasharray="${k ? '4 4' : 'none'}"/><text x="${left - 10}" y="${yp + 4}" text-anchor="end">${text}</text>`;
   }
   svg += `<text x="${left - 10}" y="3" text-anchor="end">ms</text>`;
+  const interval = !compact ? 1 : step < 26 ? 5 : 2;
   for (let k = 0; k <= rows.length; k++) {
-    if (compact && k % 2) continue;
+    if (k % interval) continue;
     const label = k ? num(rows[k - 1].n) : '0';
-    if (k === 8 && compact && step < 34 && rows.at(-1).n >= 100000) continue;
-    svg += `<text x="${x(k)}" y="${bottom + 21}" text-anchor="${k === 10 && compact ? 'end' : 'middle'}">${label}</text>`;
+    svg += `<text x="${x(k)}" y="${bottom + 21}" text-anchor="middle">${label}</text>`;
   }
   for (const [key, color, dir] of [
     ['rekursif', '#8057e8', 1],
@@ -325,7 +341,9 @@ function choose(index) {
     const r = records[index];
     set(
       'schedule',
-      `Jadwal resep sintetis · ${num(Number(r.per_dosis), Number.isInteger(Number(r.per_dosis)) ? 0 : 2)} mg per pemberian × ${r.per_hari} kali sehari × ${r.hari} hari`,
+      isMain
+        ? `Simulasi selama ${r.hari} hari rawat · ${num(r.mg_harian)} mg/hari × ${r.hari} = ${num(r.dosis)} mg · ${r.per_hari} kali/hari × ${r.hari} = ${r.jumlah} kali`
+        : `Jadwal resep sintetis · ${num(Number(r.per_dosis), Number.isInteger(Number(r.per_dosis)) ? 0 : 2)} mg per pemberian × ${r.per_hari} kali sehari × ${r.hari} hari`,
     );
     $('schedule').hidden = false;
     $('dose').value = records[index].dosis;
@@ -366,6 +384,7 @@ async function listRecords() {
     for (const v of [
       row.id,
       row.obat,
+      row.hari + ' hari',
       num(row.dosis),
       num(row.jumlah),
       num(f),
@@ -390,10 +409,10 @@ async function listRecords() {
   }
   if (!total) {
     const cell = $('records').insertRow().insertCell();
-    cell.colSpan = 7;
+    cell.colSpan = 8;
     cell.textContent = 'Tidak ada ID atau obat yang cocok.';
   }
-  set('range', total ? `${num(start + 1)}–${num(end)} dari ${num(total)} resep` : '0 resep');
+  set('range', total ? `${num(start + 1)}–${num(end)} dari ${num(total)} ${unit}` : `0 ${unit}`);
   $('prev').disabled = page === 0;
   $('next').disabled = end >= total;
 }
@@ -413,20 +432,39 @@ $('next').onclick = () => {
   listRecords();
 };
 
+function showSource(meta) {
+  const count = num(isMain ? meta.catatan : meta.resep);
+  const author = isMain ? 'Prasad Patil' : 'Sauryayan Ralhi';
+  $('kaggle').href = $('sourceLink').href = meta.sumber;
+  set('kaggle', `Healthcare Dataset · ${author} · Versi 2 ↗`);
+  $('datasetChoice').disabled = false;
+  if (isMain) {
+    set('context', 'Data Kaggle memuat nama obat dan tanggal rawat. Dosis dan frekuensi hanya disimulasikan untuk latihan FPB.');
+    set('source', `Dari ${num(meta.mentah)} catatan rawat inap sintetis, ${num(meta.duplikat)} baris duplikat disisihkan. Tersisa ${count} catatan dengan ${num(meta.pasangan)} pasangan angka uji berbeda.`);
+    set('recordNote', 'ID HC mengikuti urutan baris di healthcare_dataset.csv. Lama rawat dihitung dari tanggal keluar dikurangi tanggal masuk. Pilih Simulasi untuk melihat perhitungan angka uji.');
+    set('analysisInputs', 'Selama simulasi, a = total mg per hari × lama rawat dan b = jumlah pemberian per hari × lama rawat. Kedua nilai harian dibuat untuk pengujian. Faktor lama rawat akan habis saat rasio disederhanakan.');
+    set('guideData', `Topik 97 memakai ${count} catatan berbeda dari prasad22. CSV tidak memuat dosis atau frekuensi. RasioMed membuat dua angka uji per baris, 1–1.000 mg per hari dan 1–4 kali per hari, dengan seed ${meta.seed} agar nilainya tetap. Lama rawat menjadi durasi simulasi. Angka ini hanya untuk latihan algoritma.`);
+  } else {
+    set('context', 'Dataset pembanding memakai dosis, frekuensi, dan durasi dari resep sintetis di medications.csv.');
+    set('source', `${count} resep dari ${num(meta.pasien)} pasien sintetis, disaring dari ${num(meta.mentah)} baris medications.csv.`);
+    set('recordTitle', 'Data resep');
+    set('recordID', 'ID resep');
+    set('duration', 'Durasi');
+    set('doseColumn', 'Total (mg)');
+    set('freqColumn', 'Pemberian (kali)');
+    set('recordNote', 'ID RX mengikuti urutan baris di medications.csv. Jumlah pemberian = frekuensi harian × durasi. Total mg = dosis per pemberian × jumlah pemberian.');
+    set('analysisInputs', 'Pada dataset pembanding, b = jumlah pemberian per hari × durasi resep dan a = mg per pemberian × b.');
+    set('guideData', `Tersedia ${count} resep sintetis dari Kaggle. Aplikasi mengambil N resep berbeda, dengan satu resep per pasien untuk ${num(meta.pasien)} baris pertama. Beberapa resep memiliki angka yang sama.`);
+  }
+}
+
 async function init() {
   navigate();
   try {
     const { data, kode, ukuran, meta } = await api('info');
     records = data;
-    $('kaggle').href = meta.sumber;
-    set(
-      'source',
-      `${num(meta.resep)} resep dari ${num(meta.pasien)} pasien sintetis, disaring dari ${num(meta.mentah)} baris medications.csv.`,
-    );
-    set(
-      'guideData',
-      `Tersedia ${num(meta.resep)} resep sintetis dari Kaggle. Aplikasi mengambil N resep berbeda, dengan satu resep per pasien untuk ${num(meta.pasien)} baris pertama. Beberapa resep memiliki angka yang sama. Pilih ukuran untuk langsung menguji atau tekan Jalankan Uji untuk mengukur ulang.`,
-    );
+    showSource(meta);
+    $('sample').replaceChildren();
     $('size').replaceChildren(...ukuran.map((n) => new Option(num(n) + ' data', n, false, n === 50000)));
     $('sample').add(new Option('Input manual', ''));
     records.forEach((r, i) => $('sample').add(new Option(r.id + ' · ' + r.obat, i)));

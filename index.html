@@ -26,11 +26,23 @@
     <main class="wrap">
       <noscript>Aktifkan JavaScript untuk menggunakan RasioMed.</noscript>
       <p id="error" role="alert" hidden></p>
+      <div class="data-context">
+        <label class="select">
+          <i data-icon="database"></i>
+          <select id="datasetChoice" aria-label="Sumber data untuk semua menu" disabled>
+            <option value="prasad22">Topik 97 · Prasad Patil</option>
+            <option value="sauryayan">Pembanding · Sauryayan Ralhi</option>
+          </select>
+          <i data-icon="down"></i>
+        </label>
+        <p id="context" aria-live="polite">Memuat sumber data…</p>
+        <a id="sourceLink" class="link" target="_blank" rel="noopener noreferrer">Kaggle ↗</a>
+      </div>
       <section id="perbandingan">
         <div class="intro">
           <div>
             <h1>Perbandingan Algoritma</h1>
-            <p>Euclid iteratif dan rekursif untuk menyederhanakan rasio dosis dan frekuensi obat.</p>
+            <p>Euclid iteratif dan rekursif menyederhanakan rasio dosis total terhadap jumlah pemberian obat.</p>
           </div>
           <div class="controls">
             <label class="select"
@@ -141,7 +153,7 @@
           <div>
             <h1>Simulasi FPB</h1>
             <p>
-              Pilih contoh resep, buka resep lain dari menu Dataset, atau masukkan dua angka sendiri.
+              Pilih sampel, buka catatan dari menu Dataset, atau masukkan dua angka sendiri.
             </p>
           </div>
         </div>
@@ -235,13 +247,13 @@
             <h1>Healthcare Dataset</h1>
             <p id="source"></p>
             <a class="link" id="kaggle" target="_blank" rel="noopener noreferrer"
-              >Sumber Kaggle · Sauryayan Ralhi · Versi 2 ↗</a
+              >Lihat sumber data ↗</a
             >
           </div>
         </div>
         <article class="panel tableCard">
           <div class="row pad">
-            <h2>Data resep</h2>
+            <h2 id="recordTitle">Catatan rawat inap</h2>
             <input
               type="search"
               aria-label="Cari ID atau obat"
@@ -254,10 +266,11 @@
             <table>
               <thead>
                 <tr>
-                  <th>ID resep</th>
+                  <th id="recordID">ID catatan</th>
                   <th>Obat</th>
-                  <th>Total (mg)</th>
-                  <th>Frekuensi (kali)</th>
+                  <th id="duration">Lama rawat</th>
+                  <th id="doseColumn">Total simulasi (mg)</th>
+                  <th id="freqColumn">Pemberian simulasi</th>
                   <th>FPB</th>
                   <th>Rasio sederhana</th>
                   <th>Langkah</th>
@@ -277,17 +290,14 @@
             </div>
           </div>
         </article>
-        <p class="note">
-          ID RX menunjukkan nomor urut rekaman di medications.csv. Jumlah pemberian dihitung dari jadwal
-          harian × durasi. Total mg dihitung dari dosis per pemberian × jumlah pemberian.
-        </p>
+        <p class="note" id="recordNote"></p>
       </section>
       <section id="analisis" hidden>
         <div class="intro">
           <div>
             <h1>Analisis algoritma</h1>
             <p>
-              Kedua fungsi Python menghitung faktor persekutuan terbesar (FPB) dengan operasi sisa bagi.
+              Algoritma Euclid mencari faktor persekutuan terbesar (FPB atau GCD) dengan operasi sisa bagi.
             </p>
           </div>
         </div>
@@ -312,7 +322,7 @@
         <article class="panel tableCard">
           <div class="pad">
             <h2>Kompleksitas kasus terburuk</h2>
-            <p>Untuk dosis a dan frekuensi b, m = min(a, b). M adalah nilai m terbesar pada N baris.</p>
+            <p>a adalah dosis total dan b adalah jumlah pemberian. Jika m = min(a, b), M adalah m terbesar di antara N baris.</p>
           </div>
           <div class="scroll">
             <table>
@@ -326,8 +336,8 @@
               <tbody>
                 <tr>
                   <td>Waktu per baris</td>
-                  <td>O(log m)</td>
-                  <td>O(log m)</td>
+                  <td>O(log(min(a, b)))</td>
+                  <td>O(log(min(a, b)))</td>
                 </tr>
                 <tr>
                   <td>Waktu untuk N baris</td>
@@ -349,6 +359,7 @@
         </article>
         <article class="panel">
           <h2>Penyederhanaan rasio</h2>
+          <p id="analysisInputs"></p>
           <pre id="code2"></pre>
           <p>
             Kedua metode membagi dosis dan frekuensi dengan FPB yang sama. Perbedaan waktu dapat timbul
@@ -364,8 +375,10 @@
         <h2 id="guideTitle">Panduan pengujian</h2>
         <button class="icon" id="close" aria-label="Tutup"><i data-icon="close"></i></button>
       </div>
-      <h3>1. Pilih jumlah data</h3>
+      <h3>1. Pilih sumber dan jumlah data</h3>
       <p id="guideData"></p>
+      <p>Ganti sumber melalui pilihan di atas judul halaman. Pilihan berlaku untuk semua menu.
+        Pilih ukuran data untuk langsung menguji atau tekan Jalankan Uji untuk mengukur ulang.</p>
       <h3>2. Baca grafik dan ringkasan</h3>
       <p>
         Sumbu horizontal menunjukkan jumlah baris, sumbu vertikal menunjukkan waktu dalam milidetik.

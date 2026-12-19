@@ -9,9 +9,9 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
 from algoritma import baca_data, halaman, info, simulasi, uji
+from siapkan_data import BERSIH, UTAMA
 
 ROOT = Path(__file__).parent
-DATA = baca_data()
 KUNCI = Lock()
 ASET = {"/index.html": "text/html; charset=utf-8",
         "/style.css": "text/css", "/script.js": "text/javascript",
@@ -41,20 +41,26 @@ class Halaman(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         path = url.path if url.path != "/" else "/index.html"
         params = parse_qs(url.query)
+        sumber = params.get("sumber", [UTAMA])[0]
         try:
+            if path.startswith("/api/") and sumber not in BERSIH:
+                self.kirim({"pesan": "Sumber data tidak tersedia."}, status=400)
+                return
             if path in ASET:
                 self.kirim((ROOT / path[1:]).read_bytes(), ASET[path])
             elif path == "/api/info":
-                self.kirim(info(DATA))
+                self.kirim(info(sumber))
             elif path == "/api/resep":
-                self.kirim(halaman(DATA, params.get("q", [""])[0], int(params.get("page", ["0"])[0])))
+                kueri = params.get("q", [""])[0]
+                page = int(params.get("page", ["0"])[0])
+                self.kirim(halaman(baca_data(sumber), kueri, page))
             elif path == "/api/simulasi":
                 with KUNCI:
                     hasil = simulasi(int(params["a"][0]), int(params["b"][0]))
                 self.kirim(hasil)
             elif path == "/api/uji":
                 with KUNCI:  # Hindari dua pengujian berjalan bersamaan.
-                    hasil = uji(DATA, int(params["n"][0]))
+                    hasil = uji(baca_data(sumber), int(params["n"][0]))
                 self.kirim(hasil)
             else:
                 self.kirim({"pesan": "Halaman tidak ditemukan."}, status=404)
@@ -69,12 +75,13 @@ def main():
     parser.add_argument("--port", type=int, default=5050)
     parser.add_argument("--open", action="store_true", help="Buka di browser")
     args = parser.parse_args()
+    baca_data(UTAMA)  # Periksa sumber utama sebelum membuka server.
     alamat = f"http://127.0.0.1:{args.port}/"
     try:
         server = ServerLokal(("127.0.0.1", args.port), Halaman)
     except OSError:
         with urlopen(alamat + "api/info", timeout=2) as response:
-            if json.load(response).get("meta") != info(DATA)["meta"]:
+            if json.load(response).get("meta") != info()["meta"]:
                 raise
         print("RasioMed sudah berjalan di", alamat)
         if args.open:

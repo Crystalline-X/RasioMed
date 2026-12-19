@@ -5,6 +5,7 @@
 # Sertakan hanya CSV sintetis yang telah disiapkan.
 *.csv
 !/data/resep.csv
+!/data/healthcare.csv
 
 # Cache, lingkungan Python, dan hasil pengujian lokal
 __pycache__/

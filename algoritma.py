@@ -5,12 +5,11 @@ import hashlib
 import json
 from typing import NamedTuple
 from functools import lru_cache
-from siapkan_data import BERSIH, FOLDER
+from siapkan_data import BERSIH, FOLDER, RINGKASAN, UTAMA
 from statistics import median
 from time import perf_counter_ns
 
-META = json.loads((FOLDER / "ringkasan.json").read_text(encoding="utf-8"))
-UKURAN = (50, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 200000, META["resep"])
+UKURAN = (50, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 200000)
 RONDE = 9
 ULANG_SIMULASI = 10_000
 
@@ -51,31 +50,51 @@ def simulasi(a, b):
             "ronde": RONDE, "ulangan": durasi["n"]}
 
 
-class Resep(NamedTuple):
+class Catatan(NamedTuple):
     id: str
-    pasien: str
+    pasien: str | None
     obat: str
-    per_dosis: str
+    per_dosis: str | None
     per_hari: int
     hari: int
     dosis: int
     jumlah: int
+    mg_harian: int | None = None
 
 
-@lru_cache(maxsize=1)
-def baca_data():
-    if hashlib.sha256(BERSIH.read_bytes()).hexdigest() != META["sha256_resep"]:
-        raise ValueError("Data berubah. Jalankan py siapkan_data.py untuk menyiapkan ulang.")
-    with BERSIH.open(encoding="utf-8", newline="") as f:
+def ukuran(total):
+    return [n for n in UKURAN if n < total] + [total]
+
+
+@lru_cache(maxsize=len(RINGKASAN))
+def metadata(sumber=UTAMA):
+    return json.loads((FOLDER / RINGKASAN[sumber]).read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=len(BERSIH))
+def baca_data(sumber=UTAMA):
+    lokasi = FOLDER / BERSIH[sumber]
+    kunci = "sha256_healthcare" if sumber == UTAMA else "sha256_resep"
+    if hashlib.sha256(lokasi.read_bytes()).hexdigest() != metadata(sumber)[kunci]:
+        raise ValueError(f"Data berubah. Jalankan py siapkan_data.py --sumber {sumber}.")
+    with lokasi.open(encoding="utf-8", newline="") as f:
         rows = csv.reader(f)
         next(rows)
-        return tuple(Resep(rx, pasien, obat, mg, int(kali), int(hari), int(a), int(b))
+        if sumber == UTAMA:
+            data = []
+            for kode, obat, hari, mg, kali in rows:
+                hari, mg, kali = int(hari), int(mg), int(kali)
+                data.append(Catatan(kode, None, obat, None, kali, hari,
+                                    mg * hari, kali * hari, mg))
+            return tuple(data)
+        return tuple(Catatan(rx, pasien, obat, mg, int(kali), int(hari), int(a), int(b))
                      for rx, pasien, obat, mg, kali, hari, a, b in rows)
 
 
 def tampil(row):
     return {"id": row.id, "obat": row.obat, "dosis": row.dosis, "jumlah": row.jumlah,
-            "per_dosis": row.per_dosis, "hari": row.hari, "per_hari": row.per_hari,
+            "per_dosis": row.per_dosis, "mg_harian": row.mg_harian,
+            "hari": row.hari, "per_hari": row.per_hari,
             "hasil": sederhanakan(row.dosis, row.jumlah, fpb_iteratif)}
 
 
@@ -110,9 +129,9 @@ def ukur(pasangan):
 
 
 def uji(data, batas):
-    if batas not in UKURAN or batas > len(data):
+    if batas < 10 or batas not in ukuran(len(data)):
         raise ValueError("Jumlah baris tidak tersedia.")
-    # Ambil N resep tanpa pengembalian. Kedua metode memakai input yang sama.
+    # Ambil N baris tanpa pengembalian. Kedua metode memakai input yang sama.
     pilihan = data[:batas]
     pasangan = [(r.dosis, r.jumlah) for r in pilihan]
     cocok = sum(sederhanakan(a, b, fpb_iteratif) == sederhanakan(a, b, fpb_rekursif)
@@ -123,16 +142,18 @@ def uji(data, batas):
     for i in range(1, 11):
         n = batas * i // 10
         hasil = ukur(pasangan[:n])
-        pasien.update(r.pasien for r in pilihan[awal:n])
+        if pilihan[0].pasien is not None:
+            pasien.update(r.pasien for r in pilihan[awal:n])
         nilai.update(pasangan[awal:n])
-        hasil["pasien"], hasil["pasangan"] = len(pasien), len(nilai)
+        hasil["pasien"], hasil["pasangan"] = len(pasien) or None, len(nilai)
         awal = n
         titik.append(hasil)
     return {"titik": titik, "cocok": cocok, "ronde": RONDE, "sumber": len(data)}
 
 
-def info(data):
-    contoh = next(r for r in data if r.dosis % r.jumlah)
+def info(sumber=UTAMA):
+    data = baca_data(sumber)
+    contoh = next((r for r in data if r.dosis % r.jumlah), data[0])
     return {"data": [tampil(contoh)] + [tampil(r) for r in data[:20] if r != contoh],
-            "meta": META, "ukuran": list(UKURAN), "kode": [
+            "meta": metadata(sumber), "ukuran": ukuran(len(data)), "kode": [
                 getsource(f) for f in (fpb_iteratif, fpb_rekursif, sederhanakan)]}
